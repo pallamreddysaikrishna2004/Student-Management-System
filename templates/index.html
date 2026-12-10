@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student Management System</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            padding-bottom: 60px;
+        }
+        .navbar {
+            background-color: #1e3a8a;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 06px 20px;
+            position: sticky;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+        }
+        .nav-spacer, .nav-right {
+            flex: 1;
+        }
+        .nav-right {
+            display: flex;
+            justify-content: flex-end;
+        }
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+        }
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 18px;
+        }
+        .nav-links a:hover {
+            color: #93c5fd;
+        }
+        .logout-btn {
+            color: #ef4444 !important;
+            font-weight: bold;
+            border: 1px solid #ef4444;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 16px;
+            background-color: white;
+        }
+        .logout-btn:hover {
+            background-color: #ef4444;
+            color: white !important;
+        }
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+        input {
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 100%;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            width: auto;
+            align-self: flex-start;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #218838;
+        }
+        table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+        th {
+            background: #f8f9fa;
+            color: #333;
+        }
+        .edit-btn {
+            background: #28a745;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: bold;
+        }
+        .edit-btn:hover {
+            background-color: #218838;
+        }
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: bold;
+        }
+        .delete-btn:hover {
+            background-color: #c82333;
+        }
+        footer {
+            background-color: black;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            width: 100%;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-spacer"></div>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/courses">Courses</a>
+    </div>
+    <div class="nav-right">
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>Welcome to Student Management System</h1>
+    
+    <h2>Add New Student</h2>
+    <form action="/add" method="POST">
+        <input type="text" name="name" placeholder="Student Name" required>
+        <input type="text" name="roll" placeholder="Roll Number" required>
+        <input type="text" name="course" placeholder="Course" required>
+        <button type="submit">Add Student</button>
+    </form>
+
+    <h2>Student Details</h2>
+    <input type="text" id="searchInput" onkeyup="searchFunction()" placeholder="Search by Roll Number or Name">
+    <table id="studentTable">
+        <tr>
+            <th>S.No.</th>
+            <th>Student Name</th>
+            <th>Roll Number</th>
+            <th>Course</th>
+            <th>Action</th>
+        </tr>
+        {% for student in students %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ student.name }}</td>
+            <td>{{ student.roll }}</td>
+            <td>{{ student.course }}</td>
+            <td>
+                <a href="/edit/{{ student.id }}" class="edit-btn">Edit</a>
+                <a href="/delete/{{ student.id }}" class="delete-btn" onclick="return confirm('Are you sure?')">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<footer>
+    &copy; 2026 Student Management System. All rights reserved.
+</footer>
+
+<script>
+function searchFunction() {
+    let input = document.getElementById("searchInput");
+    let filter = input.value.toUpperCase();
+    let table = document.getElementById("studentTable");
+    let tr = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < tr.length; i++) {
+        let nameTd = tr[i].getElementsByTagName("td")[1];
+        let rollTd = tr[i].getElementsByTagName("td")[2];
+        
+        if (nameTd || rollTd) {
+            let nameValue = nameTd.textContent || nameTd.innerText;
+            let rollValue = rollTd.textContent || rollTd.innerText;
+            
+            if (nameValue.toUpperCase().indexOf(filter) > -1 || rollValue.toUpperCase().indexOf(filter) > -1) {
+                tr[i].style.display = "";
+            } else {
+                tr[i].style.display = "none";
+            }
+        }
+    }
+}
+</script>
+
+</body>
+</html>
